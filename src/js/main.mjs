@@ -118,7 +118,10 @@ export default class ForeCalc {
         const url = `https://api.rainforestapi.com/request?api_key=${apiKey}&type=product&amazon_domain=amazon.ca&asin=${asin}`;
 
         try {
-            const response = await fetch(url);
+           const response = await corsfix.fetch(url);
+            if (!response.ok) {
+                throw new Error(`Lookup failed (${response.status}).`);
+            }
             const data = await response.json();
 
             const specifications = data.product?.specifications || [];
