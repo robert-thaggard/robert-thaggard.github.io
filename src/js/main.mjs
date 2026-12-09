@@ -7,7 +7,7 @@ export default class ForeCalc {
             throw new Error(`Container element not found for selector: ${containerSelector}`);
         }
 
-        formElement.addEventListener("submit", (event) => {
+        formElement.addEventListener("submit", async (event) => {
             event.preventDefault();
 
             const productLink = document.querySelector("#product-link")?.value;
@@ -22,14 +22,13 @@ export default class ForeCalc {
 
             this.hideResults();
             try {
-                this.calculate(productLink).then(results => {
-                    if(!results){
-                        return;
-                    }
+                const results = await this.calculate(productLink);
+                if(!results){
+                    return;
+                }
 
-                    this.displayResults(`It would take approximately ${results.foreskinCount} foreskins to wrap your <strong>${results.productName}</strong> like a present. Wow!`);
-                    resultsElement.classList.remove('hide');
-                });
+                this.displayResults(`It would take approximately ${results.foreskinCount} foreskins to wrap your <strong>${results.productName}</strong> like a present. Wow!`);
+                resultsElement.classList.remove('hide');
             } catch(error) {
                 this.hideOverlay();
                 this.displayResults(error.message);
@@ -161,7 +160,7 @@ export default class ForeCalc {
     }
 
     parseDimensions(dimensionsString) {
-        const match = dimensionsString.match(/([\d.]+)\s*x\s*([\d.]+)\s*x\s*([\d.]+)/i);
+        const match = dimensionsString.match(/(\d+(?:\.\d+)?)\s*[DWLH]?\s*x\s*(\d+(?:\.\d+)?)\s*[DWLH]?\s*x\s*(\d+(?:\.\d+)?)\s*[DWLH]?/i);
         if (!match) {
             console.error('Could not parse dimensions:', dimensionsString);
             return null;
@@ -171,7 +170,7 @@ export default class ForeCalc {
         let width = parseFloat(match[2]);
         let height = parseFloat(match[3]);
 
-        const isCM = dimensionsString.toLowerCase().includes('cm');
+        const isCM = /cm|centimet(?:er|re)s?/i.test(dimensionsString);
 
         if (isCM) {
             length = length / 2.54;
